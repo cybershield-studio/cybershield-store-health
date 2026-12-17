@@ -1,0 +1,68 @@
+/**
+ * CyberShield Store Health: admin page styles.
+ * Enqueued on the plugin's own page only. The WordPress admin palette, so it
+ * reads as native wp-admin.
+ */
+
+.cssh .cssh-lead {
+	max-width: 720px;
+	font-size: 14px;
+}
+
+.cssh .cssh-status {
+	font-size: 16px;
+	font-weight: 600;
+	color: #1d2327;
+	margin: 12px 0 4px;
+}
+
+.cssh .cssh-when {
+	color: #646970;
+	margin-top: 0;
+}
+
+.cssh .cssh-areas {
+	max-width: 960px;
+	margin: 12px 0 16px;
+}
+
+.cssh .cssh-areas td:first-child {
+	width: 200px;
+	font-weight: 600;
+}
+
+.cssh .cssh-areas td:nth-child(2) {
+	width: 160px;
+}
+
+/* One letter per area: there is no overall grade. */
+.cssh .cssh-grade {
+	display: inline-block;
+	min-width: 24px;
+	padding: 2px 6px;
+	border-radius: 4px;
+	text-align: center;
+	font-weight: 700;
+	background: #f0f0f1;
+	color: #1d2327;
+}
+.cssh .cssh-grade--a { background: #edfaef; color: #00450c; }
+.cssh .cssh-grade--b { background: #f0f6fc; color: #0a4b78; }
+.cssh .cssh-grade--c { background: #fcf9e8; color: #614200; }
+.cssh .cssh-grade--d,
+.cssh .cssh-grade--f { background: #fcf0f1; color: #8a2424; }
+
+.cssh .cssh-check,
+.cssh .cssh-links {
+	margin: 12px 0;
+}
+
+.cssh .cssh-disconnect {
+	margin-top: 24px;
+	padding-top: 12px;
+	border-top: 1px solid #dcdcde;
+	max-width: 960px;
+}
+.cssh .cssh-disconnect .description {
+	margin-left: 8px;
+}
