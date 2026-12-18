@@ -289,6 +289,9 @@ class CSSH_Admin {
 				'<strong>' . esc_html( $domain ) . '</strong>',
 				esc_html( isset( $store['plan'] ) ? ucfirst( (string) $store['plan'] ) : '' )
 			);
+			if ( ! empty( $store['verified'] ) ) {
+				echo ' &middot; ' . esc_html__( 'Domain verified', 'cybershield-store-health' );
+			}
 			?>
 		</p>
 		<p class="cssh-status"><?php echo esc_html( isset( $status['line'] ) ? (string) $status['line'] : '' ); ?></p>

@@ -257,20 +257,37 @@ class CSSH_Connection {
 			$this->back();
 		}
 
+		$token = isset( $body['verification_token'] ) ? (string) $body['verification_token'] : '';
+		if ( ! preg_match( CSSH_Pairing::TOKEN_PATTERN, $token ) ) {
+			$token = '';
+		}
 		update_option(
 			CSSH_OPT_CONNECTION,
 			array(
 				'site_key'           => (string) $body['site_key'],
 				'domain'             => isset( $body['domain'] ) ? (string) $body['domain'] : (string) $pending['site'],
 				'console_url'        => isset( $body['console_url'] ) ? esc_url_raw( (string) $body['console_url'] ) : '',
-				// Served on the pairing route once domain verification by the plugin is built.
-				'verification_token' => isset( $body['verification_token'] ) ? (string) $body['verification_token'] : '',
+				// Served on the pairing route (class-pairing.php), which is how the domain gets verified.
+				'verification_token' => $token,
 				'connected_at'       => time(),
 			),
 			false
 		);
 		$this->api->forget_store();
-		$this->flash( 'success', __( 'Connected. Your Store Health results show below.', 'cybershield-store-health' ) );
+
+		// The pairing route serves the token from now on: ask CyberShield Studio to fetch it.
+		// It answers at once and checks after; the console shows the outcome.
+		$verifying = false;
+		if ( '' !== $token ) {
+			$asked     = $this->api->request( 'POST', '/api/wp/v1/verify', null, (string) $body['site_key'] );
+			$verifying = ! is_wp_error( $asked ) && 202 === $asked['status'];
+		}
+		$this->flash(
+			'success',
+			$verifying
+				? __( 'Connected. Your Store Health results show below. CyberShield Studio is also verifying your domain through this plugin, which takes about a minute.', 'cybershield-store-health' )
+				: __( 'Connected. Your Store Health results show below.', 'cybershield-store-health' )
+		);
 		$this->back();
 	}
 

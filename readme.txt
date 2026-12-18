@@ -23,7 +23,7 @@ This plugin brings those results into wp-admin. After you connect it to a free C
 
 There is no overall grade: each area stands on its own.
 
-**The checks run on CyberShield Studio's servers, not in your WordPress.** The plugin is a window onto them. It adds no code to your storefront and does not slow your pages. It is a readiness and visibility tool: it does not fix anything for you and does not change your store.
+**The checks run on CyberShield Studio's servers, not in your WordPress.** The plugin is a window onto them. It adds no code to your storefront pages and does not slow them. Its one public part is a small address, used to verify your domain (see below). It is a readiness and visibility tool: it does not fix anything for you and does not change your store.
 
 Everything the plugin does works on the free plan. Paid plans check more pages, more often; the plugin links to the plans page once.
 
@@ -31,7 +31,8 @@ Everything the plugin does works on the free plan. Paid plans check more pages, 
 
 This plugin connects to **CyberShield Studio** (https://cybershieldstudio.com), the service that runs Store Health. It sends nothing until you click **Connect**.
 
-* **When you click Connect:** your browser opens cybershieldstudio.com with this store's address (its domain), the address of this wp-admin page to come back to, and a one-time value for the connection. You sign in or create an account and confirm the store there. Then this site sends the one-time code it got back, with the store's domain, to `https://cybershieldstudio.com/api/wp/v1/connect` and receives a key that reads this store only.
+* **When you click Connect:** your browser opens cybershieldstudio.com with this store's address (its domain), the address of this wp-admin page to come back to, and a one-time value for the connection. You sign in or create an account and confirm the store there. Then this site sends the one-time code it got back, with the store's domain, to `https://cybershieldstudio.com/api/wp/v1/connect` and receives a key that reads this store only, and your domain's verification code.
+* **Right after Connect:** this site sends the key to `https://cybershieldstudio.com/api/wp/v1/verify`. CyberShield Studio then reads `https://<your domain>/wp-json/cybershield-store-health/v1/pairing`, which this plugin answers with the verification code only. Finding it there verifies your domain. The address answers "not connected" before Connect and after Disconnect.
 * **When you open WooCommerce > Store Health:** this site sends that key to `https://cybershieldstudio.com/api/wp/v1/store` and receives the store's results. The answer is kept for up to 10 minutes.
 * **When you click Check now:** this site sends the key to `https://cybershieldstudio.com/api/wp/v1/store/check`.
 * **When you click Disconnect, or delete the plugin:** this site sends the key to `https://cybershieldstudio.com/api/wp/v1/connection` so it stops working.
@@ -57,7 +58,11 @@ Yes, a free CyberShield Studio account. Connect creates one if you do not have o
 
 = Does it change my store or slow it down? =
 
-No. The plugin adds nothing to your storefront. The checks run from CyberShield Studio's servers and read your public pages as a visitor would.
+No. The plugin adds nothing to your storefront pages. The checks run from CyberShield Studio's servers and read your public pages as a visitor would.
+
+= How is my domain verified? =
+
+When you connect, CyberShield Studio sends this plugin your domain's verification code, the same public code the console offers as a DNS record or a meta tag. The plugin serves it at one address on your site, and CyberShield Studio reads it there. Only a site that answers on your domain can show it, which is the proof. It is checked again about once a month while you stay connected. If you disconnect and nothing else verifies the domain, the verification lapses after a warning.
 
 = What does Check now do? =
 
@@ -74,4 +79,4 @@ The key stops working and is removed from this site. Your CyberShield Studio acc
 == Changelog ==
 
 = 0.1.0 =
-* First version: connect to a CyberShield Studio account, see each area's grade, the last and next check, and Check now.
+* First version: connect to a CyberShield Studio account, see each area's grade, the last and next check, and Check now. Connecting also verifies the domain, through a pairing address the plugin serves.

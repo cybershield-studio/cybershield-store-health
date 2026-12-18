@@ -39,12 +39,15 @@ define( 'CSSH_META_PENDING', 'cssh_pending_connect' );
 require_once CSSH_DIR . 'includes/class-api.php';
 require_once CSSH_DIR . 'includes/class-connection.php';
 require_once CSSH_DIR . 'includes/class-admin.php';
+require_once CSSH_DIR . 'includes/class-pairing.php';
 
 /**
- * Boot the plugin. Nothing runs outside wp-admin, and nothing is sent
- * anywhere until the owner clicks Connect.
+ * Boot the plugin. Outside wp-admin only the pairing route runs, and it
+ * answers 404 until the owner clicks Connect. Nothing is sent anywhere until
+ * then.
  */
 function cssh_init() {
+	CSSH_Pairing::hooks();
 	if ( ! is_admin() ) {
 		return;
 	}
