@@ -3,7 +3,7 @@
  * Plugin Name:       CyberShield Store Health for WooCommerce
  * Plugin URI:        https://github.com/cybershield-studio/cybershield-store-health
  * Description:       See your store's Store Health results in wp-admin: a grade for each area, the last and next check, and Check now. The checks run on CyberShield Studio's side, from outside your store. A readiness and visibility tool.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            CyberShield Studio
@@ -22,7 +22,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CSSH_VERSION', '0.1.0' );
+define( 'CSSH_VERSION', '0.2.0' );
 define( 'CSSH_FILE', __FILE__ );
 define( 'CSSH_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CSSH_URL', plugin_dir_url( __FILE__ ) );

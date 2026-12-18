@@ -4,7 +4,7 @@ Tags: woocommerce, store health, monitor, security headers, tls
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,5 +79,8 @@ The key stops working and is removed from this site. Your CyberShield Studio acc
 
 == Changelog ==
 
+= 0.2.0 =
+* Why this grade: under each area, what the check found and what it looked at.
+
 = 0.1.0 =
-* First version: connect to a CyberShield Studio account, see each area's grade and why it has it, the last and next check, and Check now. Connecting also verifies the domain, through a pairing address the plugin serves.
+* First version: connect to a CyberShield Studio account, see each area's grade, the last and next check, and Check now. Connecting also verifies the domain, through a pairing address the plugin serves.
