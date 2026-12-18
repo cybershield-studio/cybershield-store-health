@@ -3,8 +3,9 @@
  * The one admin page, WooCommerce > Store Health, and the one notice.
  *
  * Plain wp-admin, as Checkout Script Monitor: a `wrap`, a `widefat` table and
- * one small stylesheet. The page shows what the API reads (each area's result
- * and its one line, the last and next check, Check now); history, changes and
+ * one small stylesheet. The page shows what the API reads (each area's result,
+ * its one line and its "Why this grade", the last and next check, Check now);
+ * history, changes and
  * fix steps stay in the CyberShield Studio console, one click away.
  *
  * @package CyberShield_Store_Health
@@ -340,7 +341,14 @@ class CSSH_Admin {
 									<?php echo esc_html( isset( $area['reading'] ) ? (string) $area['reading'] : '' ); ?>
 								<?php endif; ?>
 							</td>
-							<td><?php echo esc_html( isset( $area['line'] ) ? (string) $area['line'] : '' ); ?></td>
+							<td>
+								<?php echo esc_html( isset( $area['line'] ) ? (string) $area['line'] : '' ); ?>
+								<?php
+								if ( isset( $area['details'] ) && is_array( $area['details'] ) ) {
+									self::render_why( $area['details'], '' !== $grade );
+								}
+								?>
+							</td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
@@ -380,6 +388,135 @@ class CSSH_Admin {
 		<?php
 		$this->render_links( $console, isset( $store['plan'] ) ? (string) $store['plan'] : '', isset( $read['plans_url'] ) ? (string) $read['plans_url'] : '' );
 		$this->render_disconnect();
+	}
+
+	/**
+	 * An area's "Why this grade": its findings, then what the check looked at
+	 * and what it cannot see, as the console's row opens to them. Closed until
+	 * clicked (a plain `details`, no script). No fix steps: those stay in the
+	 * console.
+	 *
+	 * @param array $details The area's details from the API.
+	 * @param bool  $graded  Whether the area shows a letter.
+	 */
+	private static function render_why( array $details, $graded ) {
+		$text     = static function ( $value ) {
+			return is_string( $value ) ? $value : '';
+		};
+		$strings  = static function ( $value ) {
+			return is_array( $value ) ? array_values( array_filter( $value, 'is_string' ) ) : array();
+		};
+		$findings = isset( $details['findings'] ) && is_array( $details['findings'] ) ? array_filter( $details['findings'], 'is_array' ) : array();
+		$checked  = isset( $details['checked'] ) && is_array( $details['checked'] ) ? array_filter( $details['checked'], 'is_array' ) : array();
+		$summary  = $text( isset( $details['summary'] ) ? $details['summary'] : '' );
+		$set_by   = $text( isset( $details['set_by'] ) ? $details['set_by'] : '' );
+		$limit    = $text( isset( $details['not_checked'] ) ? $details['not_checked'] : '' );
+		if ( ! $findings && ! $checked && '' === $summary && '' === $limit ) {
+			return;
+		}
+		?>
+		<details class="cssh-why">
+			<summary><?php echo $graded ? esc_html__( 'Why this grade', 'cybershield-store-health' ) : esc_html__( 'Why this result', 'cybershield-store-health' ); ?></summary>
+			<div class="cssh-why__body">
+				<?php if ( '' !== $summary || '' !== $set_by ) : ?>
+					<p class="description">
+						<?php
+						$grade_by = '' !== $set_by
+							/* translators: %s: the page that set the area's grade, such as "Checkout path". */
+							? sprintf( __( 'Grade set by: %s.', 'cybershield-store-health' ), $set_by )
+							: '';
+						echo esc_html( trim( $summary . ' ' . $grade_by ) );
+						?>
+					</p>
+				<?php endif; ?>
+
+				<?php if ( $findings ) : ?>
+					<p class="cssh-why__heading"><?php esc_html_e( 'What we found', 'cybershield-store-health' ); ?></p>
+					<ul class="cssh-why__findings">
+						<?php foreach ( $findings as $finding ) : ?>
+							<?php
+							$where    = $text( isset( $finding['where'] ) ? $finding['where'] : '' );
+							$before   = $text( isset( $finding['before_consent'] ) ? $finding['before_consent'] : '' );
+							$allows   = $text( isset( $finding['allows'] ) ? $finding['allows'] : '' );
+							$tech     = $text( isset( $finding['technical'] ) ? $finding['technical'] : '' );
+							$advisory = $strings( isset( $finding['advisories'] ) ? $finding['advisories'] : null );
+							$evidence = $strings( isset( $finding['evidence'] ) ? $finding['evidence'] : null );
+							$software = isset( $finding['software'] ) && is_array( $finding['software'] ) ? array_filter( $finding['software'], 'is_array' ) : array();
+							?>
+							<li>
+								<strong><?php echo esc_html( $text( isset( $finding['line'] ) ? $finding['line'] : '' ) ); ?></strong>
+								<?php if ( '' !== $where ) : ?>
+									<br /><span class="description">
+									<?php
+									/* translators: %s: where the finding was seen, such as "Home page". */
+									echo esc_html( sprintf( __( 'Found on: %s', 'cybershield-store-health' ), $where ) );
+									?>
+									</span>
+								<?php endif; ?>
+								<?php if ( '' !== $before ) : ?>
+									<br /><?php echo esc_html__( 'Collected data before consent:', 'cybershield-store-health' ) . ' ' . esc_html( $before ); ?>
+								<?php endif; ?>
+								<?php if ( $advisory ) : ?>
+									<br /><?php echo esc_html__( 'Advisories:', 'cybershield-store-health' ) . ' ' . esc_html( implode( '; ', $advisory ) ); ?>
+								<?php endif; ?>
+								<?php foreach ( $software as $item ) : ?>
+									<?php
+									$count    = isset( $item['advisories'] ) ? (int) $item['advisories'] : 0;
+									$versions = $strings( isset( $item['versions'] ) ? $item['versions'] : null );
+									?>
+									<br />
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: 1: a component's name and version, 2: how many advisories name it. */
+											_n( '%1$s: %2$d known advisory', '%1$s: %2$d known advisories', $count, 'cybershield-store-health' ),
+											trim( $text( isset( $item['name'] ) ? $item['name'] : '' ) . ' ' . implode( ', ', $versions ) ),
+											$count
+										)
+									);
+									?>
+								<?php endforeach; ?>
+								<?php if ( '' !== $allows ) : ?>
+									<br /><?php echo esc_html__( 'What that allows:', 'cybershield-store-health' ) . ' ' . esc_html( $allows ); ?>
+								<?php endif; ?>
+								<?php if ( '' !== $tech ) : ?>
+									<br /><span class="description"><?php echo esc_html__( 'Technical detail:', 'cybershield-store-health' ) . ' ' . esc_html( $tech ); ?></span>
+								<?php endif; ?>
+								<?php if ( $evidence ) : ?>
+									<br />
+									<?php foreach ( $evidence as $each ) : ?>
+										<code><?php echo esc_html( $each ); ?></code>
+									<?php endforeach; ?>
+								<?php endif; ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+
+				<?php if ( $checked ) : ?>
+					<p class="cssh-why__heading"><?php esc_html_e( 'What we checked', 'cybershield-store-health' ); ?></p>
+					<ul class="cssh-why__checked">
+						<?php foreach ( $checked as $line ) : ?>
+							<?php $state = isset( $line['state'] ) ? $line['state'] : null; ?>
+							<li class="<?php echo esc_attr( 'passed' === $state ? 'is-passed' : ( 'lost' === $state ? 'is-lost' : 'is-fact' ) ); ?>">
+								<?php if ( 'passed' === $state ) : ?>
+									<span class="dashicons dashicons-yes" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( 'Passed:', 'cybershield-store-health' ); ?></span>
+								<?php elseif ( 'lost' === $state ) : ?>
+									<span class="dashicons dashicons-no-alt" aria-hidden="true"></span><span class="screen-reader-text"><?php esc_html_e( 'Did not pass:', 'cybershield-store-health' ); ?></span>
+								<?php endif; ?>
+								<strong><?php echo esc_html( $text( isset( $line['label'] ) ? $line['label'] : '' ) ); ?>.</strong>
+								<?php echo esc_html( $text( isset( $line['detail'] ) ? $line['detail'] : '' ) ); ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+
+				<?php if ( '' !== $limit ) : ?>
+					<p class="description"><?php echo esc_html__( 'Not checked:', 'cybershield-store-health' ) . ' ' . esc_html( $limit ); ?></p>
+				<?php endif; ?>
+			</div>
+		</details>
+		<?php
 	}
 
 	/**

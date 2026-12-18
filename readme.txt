@@ -17,9 +17,10 @@ Store Health is a free service from CyberShield Studio that checks a WooCommerce
 This plugin brings those results into wp-admin. After you connect it to a free CyberShield Studio account, **WooCommerce > Store Health** shows:
 
 * each area's grade and the one line that explains it;
+* under each area, **Why this grade**: what the check found, on which page, and what it looked at;
 * when the store was last checked and when the next check runs;
 * a **Check now** button, with the same limits as the console;
-* a link to the CyberShield Studio console for history, changes and what to fix.
+* a link to the CyberShield Studio console for history, changes and the steps to fix what it found.
 
 There is no overall grade: each area stands on its own.
 
@@ -79,4 +80,4 @@ The key stops working and is removed from this site. Your CyberShield Studio acc
 == Changelog ==
 
 = 0.1.0 =
-* First version: connect to a CyberShield Studio account, see each area's grade, the last and next check, and Check now. Connecting also verifies the domain, through a pairing address the plugin serves.
+* First version: connect to a CyberShield Studio account, see each area's grade and why it has it, the last and next check, and Check now. Connecting also verifies the domain, through a pairing address the plugin serves.

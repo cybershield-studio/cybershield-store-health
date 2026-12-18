@@ -66,3 +66,44 @@
 .cssh .cssh-disconnect .description {
 	margin-left: 8px;
 }
+
+/* An area's "Why this grade": closed until clicked, a plain details element. */
+.cssh .cssh-why {
+	margin-top: 6px;
+}
+.cssh .cssh-why > summary {
+	cursor: pointer;
+	color: #2271b1;
+}
+.cssh .cssh-why__body {
+	margin: 8px 0 4px;
+	padding: 8px 12px;
+	border-left: 3px solid #dcdcde;
+	background: #f6f7f7;
+}
+.cssh .cssh-why__heading {
+	margin: 8px 0 4px;
+	font-weight: 600;
+}
+.cssh .cssh-why ul {
+	margin: 0 0 8px;
+}
+.cssh .cssh-why__findings > li {
+	margin-bottom: 8px;
+}
+.cssh .cssh-why code {
+	display: inline-block;
+	margin: 2px 4px 0 0;
+	font-size: 12px;
+}
+.cssh .cssh-why__checked .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	vertical-align: text-bottom;
+}
+.cssh .cssh-why__checked .is-passed .dashicons { color: #00a32a; }
+.cssh .cssh-why__checked .is-lost .dashicons { color: #d63638; }
+.cssh .cssh-why__checked .is-fact {
+	padding-left: 22px;
+}
